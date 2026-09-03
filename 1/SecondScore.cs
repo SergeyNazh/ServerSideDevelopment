@@ -12,7 +12,7 @@ if (!Validate(Console.ReadLine(), "n", out var errorMessage, out n))
 
 Console.Write("Введите массив A из n чисел, разделённых пробелом: ");
 
-if (!TryParseArray(Console.ReadLine(), out errorMessage, out var A))
+if (!TryParseArray(Console.ReadLine(), out var A, out errorMessage))
 {
     Console.WriteLine(errorMessage);
     return;
@@ -43,10 +43,13 @@ static short GetSecondMax(short[] array)
     return max2;
 }
 
-static bool TryParseArray(string? input, out string? errorMessage, [NotNullWhen(true)]out short[]? array)
+static bool TryParseArray(
+    string? input, 
+    [NotNullWhen(true)] out short[]? array,
+    [NotNullWhen(false)] out string? errorMessage)
 {
-    errorMessage = default;
     array = default;
+    errorMessage = default;
 
     if (string.IsNullOrEmpty(input))
     {
