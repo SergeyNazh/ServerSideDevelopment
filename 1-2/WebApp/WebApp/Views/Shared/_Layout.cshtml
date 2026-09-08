@@ -1,0 +1,38 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/styles/app.css">
+    <base href="/" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg bg-body-tertiary sticky-top top-0">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">СВР</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav">
+                        <a class="nav-link@(Context.Request.Path == "/" || Context.Request.Path == string.Empty ? " active" : string.Empty)" ac aria-current="page" href="/">Главная</a>
+                        <a class="nav-link@(Context.Request.Path == "/about" ? " active" : string.Empty)" href="/about">О нас</a>
+                        <a class="nav-link@(Context.Request.Path == "/contacts" ? " active" : string.Empty)" href="/contacts">Контакты</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main class="p-2">
+        @RenderBody()
+    </main>
+    <footer class="position-fixed bottom-0 w-100 p-3">
+        <div class="position-absolute top-50 start-50 translate-middle">Нажесткин Сергей Алексеевич 251-321</div>
+    </footer>
+    <script src="/lib/bootstrap/js/bootstrap.min.js"></script>
+</body>
+</html>

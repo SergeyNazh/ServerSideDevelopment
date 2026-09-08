@@ -1,0 +1,31 @@
+﻿@model WebApp.Models.ViewModels.NewsListViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Главная";
+}
+
+<section id="welcome-section">
+    <h2>Главная</h2>
+    @if (Model.News.Count == 0)
+    {
+        <p>Новостей пока что нет</p>
+    }
+    else
+    {
+        <ul class="d-flex flex-row flex-wrap gap-2 p-2">
+            @foreach (var news in Model.News)
+            {
+                <li class="card" style="width: 18rem; height: 27rem;">
+                    <a asp-controller="main" asp-action="galery" asp-route-id="@news.Id">
+                        <img class="card-img-top object-fit-cover img-fluid" src="@news.PreviewImage" />
+                    </a>
+                    <div class="card-body overflow-hidden">
+                        <h5 class="card-title">@news.Title</h5>
+                        <p class="card-text">@news.Description</p>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>

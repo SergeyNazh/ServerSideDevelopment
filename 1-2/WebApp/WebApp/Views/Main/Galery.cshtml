@@ -1,0 +1,19 @@
+﻿@model WebApp.Models.ViewModels.GaleryViewModel
+
+<base href="/"/>
+<style>
+    html, body {
+        margin: 0px;
+        height: 0px;
+        width: 100%;
+        height: 100%;
+    }
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+</style>
+<img src="@Model.FullImage" />
