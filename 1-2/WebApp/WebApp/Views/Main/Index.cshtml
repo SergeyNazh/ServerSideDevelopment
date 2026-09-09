@@ -18,7 +18,7 @@
             {
                 <li class="card" style="width: 18rem; height: 27rem;">
                     <a asp-controller="main" asp-action="galery" asp-route-id="@news.Id">
-                        <img class="card-img-top object-fit-cover img-fluid" src="@news.PreviewImage" />
+                        <img class="card-img-top object-fit-cover" src="@news.PreviewImage" style="width: 100%; height: 10rem;" />
                     </a>
                     <div class="card-body overflow-hidden">
                         <h5 class="card-title">@news.Title</h5>
