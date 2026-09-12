@@ -1,0 +1,45 @@
+﻿@model WebApp.Models.Auth.RegisterModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewBag.Title = "Регистрация";
+    Layout = "_SignInLayout";
+}
+
+<section class="vh-100">
+    <div class="container h-100 py-5 d-flex justify-content-center align-items-center">
+        <div id="sign-in-card" class="card">
+            <div class="card-body pt-5 p-4 text-center">
+                <h2 class="h3">Регистрация</h2>
+                <form method="post" class="mb-2 needs-validation text-start" novalidate>
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Имя*</label>
+                        <input id="name" class="form-control" asp-for="Name" placeholder="Имя" autocomplete="on" required />
+                        <div class="invalid-feedback">
+                            Введите имя
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Почта*</label>
+                        <input id="email" class="form-control" asp-for="Email" placeholder="Почта" autocomplete="on" required />
+                        <div class="invalid-feedback">
+                            Введите почту
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль*</label>
+                        <input id="password" class="form-control" asp-for="Password" placeholder="Пароль" autocomplete="on" required />
+                        <div class="invalid-feedback">
+                            Введите пароль
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+                </form>
+                <div class="mb-3">
+                    <p m-0 p-0>Уже есть аккаунт? </p>
+                    <a asp-controller="auth" asp-action="login">Войдите в него здесь</a>
+                </div>
+                <div class="mt-3 text-center text-danger" asp-validation-summary="ModelOnly"></div>
+            </div>
+        </div>
+    </div>
+</section>
