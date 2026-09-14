@@ -1,6 +1,19 @@
 ﻿@model WebApp.ViewModels.Articles.ArticleDetailsViewModel
-@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @{
     Layout = "_Layout";
-    ViewBag.Title = "Статьи";
+    ViewBag.Title = Model.Title;
 }
+
+<section id="article-section">
+    <img class="w-100 h-100 object-fit-cover" src="@Model.PreviewUrl" style="max-height: 250px;" />
+    <div class="p-2 p-lg-5 pb-0">
+        <h2 class="h4">@Model.Title</h2>
+        <p class="text-muted">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+        <div>
+            @foreach (var paragraph in Model.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+            {
+                <p class="mb-2">@paragraph</p>
+            }
+        </div>
+    </div>
+</section>

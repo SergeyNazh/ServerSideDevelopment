@@ -30,7 +30,9 @@ namespace WebApp.Handlers.Articles
 
                 var count = await query.CountAsync(cancellationToken);
                 var takeCount = _articlesPageOptions.Value.TakeCount;
-                var pagesCount = count / takeCount + 1;
+                var pagesCount = count % takeCount == 0
+                    ? count / takeCount
+                    : count / takeCount + 1;
 
                 if (request.Page > pagesCount)
                     return DataResult<ArticlesPage>.Failure($"Страница {request.Page} не найдена");

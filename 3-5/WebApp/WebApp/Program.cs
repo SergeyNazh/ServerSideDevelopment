@@ -36,10 +36,15 @@ builder.Services.AddSingleton<IContactsService, ArrayContactsService>();
 builder.Services.AddSingleton<INewsService, JsonNewsService>();
 builder.Services.AddSingleton<IHashService, MD5HashService>();
 
+builder.Services.AddSingleton<DbSeeder>();
+
 builder.Services.Configure<ArticlesPageOptions>(
     builder.Configuration.GetRequiredSection(nameof(ArticlesPageOptions)));
 
 var app = builder.Build();
+
+var dbSeeder = app.Services.GetRequiredService<DbSeeder>();
+await dbSeeder.SeedAsync();
 
 app.UseStaticFiles();
 app.UseRouting();

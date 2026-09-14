@@ -7,6 +7,7 @@ using WebApp.ViewModels.Articles;
 namespace WebApp.Controllers
 {
     [Route("[controller]")]
+    [Route("/")]
     public sealed class ArticlesController(
         IMediator mediator) 
         : Controller
@@ -48,9 +49,26 @@ namespace WebApp.Controllers
 
         [HttpGet("{id:int}")]
         [ActionName("Details")]
-        public async Task<IActionResult> DetailsAsync(int id, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> DetailsAsync(
+            int id,
+            CancellationToken cancellationToken = default)
         {
-            return View("Details");
+            var getArticleByIdQuery = new GetArticleByIdQuery(id);
+            var getArticleByIdResult = await _mediator.Send(getArticleByIdQuery, cancellationToken);
+
+            if (!getArticleByIdResult)
+                return NotFound();
+
+            var article = getArticleByIdResult.Data!;
+
+            return View("Details", new ArticleDetailsViewModel
+            {
+                Id = article.Id,
+                Title = article.Title,
+                Content = article.Content,
+                PreviewUrl = article.PreviewUrl,
+                CreatedAt = article.CreatedAt
+            });
         }
     }
 }

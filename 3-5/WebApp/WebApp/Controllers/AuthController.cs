@@ -41,7 +41,7 @@ namespace WebApp.Controllers
                 return View("Register");
             }
 
-            return RedirectToAction("Index", "Main");
+            return RedirectToAction("Index", "Articles");
         }
 
         [RequireAntiforgeryToken]
@@ -66,7 +66,19 @@ namespace WebApp.Controllers
                 return View("Login");
             }
 
-            return RedirectToAction("Index", "Main");
+            return RedirectToAction("Index", "Articles");
+        }
+
+        [HttpGet("logout")]
+        [ActionName("Logout")]
+        public async Task<IActionResult> LogoutAsync(
+            [FromServices] IUserService userService,
+            CancellationToken cancellationToken)
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                await userService.ExitAsync();
+
+            return RedirectToAction("Index", "Articles");
         }
     }
 }
