@@ -1,13 +1,16 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
+using WebApp.Commands;
+using WebApp.Contracts.Articles;
+using WebApp.Models.Articles;
 using WebApp.Queries.Articles;
 using WebApp.ViewModels.Articles;
 
 namespace WebApp.Controllers
 {
     [Route("[controller]")]
-    [Route("/")]
     public sealed class ArticlesController(
         IMediator mediator) 
         : Controller
@@ -15,6 +18,8 @@ namespace WebApp.Controllers
         private readonly IMediator _mediator = mediator;
 
         [HttpGet]
+        [Route("")]
+        [Route("/")]
         [ActionName("Index")]
         public async Task<IActionResult> IndexAsync(
             [Range(1, int.MaxValue)] int page = 1,
@@ -68,6 +73,47 @@ namespace WebApp.Controllers
                 Content = article.Content,
                 PreviewUrl = article.PreviewUrl,
                 CreatedAt = article.CreatedAt
+            });
+        }
+
+        [HttpGet("[action]")]
+        [ActionName("Add")]
+        public IActionResult Add() => View("Add");
+
+        //[RequireAntiforgeryToken]
+        [HttpPost("[action]")]
+        [ActionName("Add")]
+        public async Task<IActionResult> AddAsync(
+            [FromForm] AddArticleModel addArticleModel,
+            CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+                return View();
+
+            var previewImageStream = addArticleModel.PreviewImage.OpenReadStream();
+
+            var previewImage = new PreviewImage(
+                previewImageStream,
+                Path.GetExtension(addArticleModel.PreviewImage.FileName)?.ToLower()!,
+                addArticleModel.PreviewImage.ContentType,
+                addArticleModel.PreviewImage.Length);
+
+            var createArticleCommand = new CreateArticleCommand(
+                addArticleModel.Title,
+                addArticleModel.Content,
+                previewImage);
+
+            var createArticleResult = await _mediator.Send(createArticleCommand, cancellationToken);
+
+            if (!createArticleResult)
+            {
+                ModelState.AddModelError(string.Empty, createArticleResult.ErrorMessage!);
+                return View();
+            }
+
+            return RedirectToAction("Details", new Dictionary<string, string>
+            {
+                { "id", createArticleResult.Data.ToString() }
             });
         }
     }

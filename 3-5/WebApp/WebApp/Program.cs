@@ -1,11 +1,14 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApp.Data;
 using WebApp.Options;
+using WebApp.PipelineBehaviors;
 using WebApp.Services;
 using WebApp.Services.Contacts;
+using WebApp.Services.Files;
 using WebApp.Services.Hash;
-using WebApp.Services.News;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +25,10 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 builder.Services.AddMediatR(static options => options
-    .RegisterServicesFromAssemblyContaining<Program>());
+    .RegisterServicesFromAssemblyContaining<Program>()
+    .AddOpenBehavior(typeof(ValidationBehavior<,>)));
+
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
 var connectionString = builder.Configuration.GetConnectionString("SQlite")!;
 
@@ -33,8 +39,8 @@ builder.Services.AddDbContextPool<AppDbContext>(options => options
 builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddSingleton<IContactsService, ArrayContactsService>();
-builder.Services.AddSingleton<INewsService, JsonNewsService>();
 builder.Services.AddSingleton<IHashService, MD5HashService>();
+builder.Services.AddSingleton<IFileStore, LocalFolderFileStore>();
 
 builder.Services.AddSingleton<DbSeeder>();
 
@@ -46,6 +52,7 @@ var app = builder.Build();
 var dbSeeder = app.Services.GetRequiredService<DbSeeder>();
 await dbSeeder.SeedAsync();
 
+app.UseExceptionHandler("/error");
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAntiforgery();

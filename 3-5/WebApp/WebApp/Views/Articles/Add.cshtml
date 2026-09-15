@@ -1,0 +1,54 @@
+﻿@model WebApp.Models.Articles.AddArticleModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Новая статья";
+}
+
+<section id="new-article-section" class="p-3">
+    <h2 class="h3">Новая статья</h2>
+    <form method="post" class="needs-validation" enctype="multipart/form-data" novalidate>
+        <div class="mb-3">
+            <label for="title" class="form-label">Заголовок*</label>
+            <input id="title" class="form-control" asp-for="Title" placeholder="Заголовок" required />
+            <div class="invalid-feedback">
+                Введите заголовок
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="content" class="form-label">Содержимое*</label>
+            <textarea id="content" class="form-control" asp-for="Content" placeholder="Содержимое" rows="10" required></textarea>
+            <div class="invalid-feedback">
+                Заполните содержимое
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="preview-image" class="form-label">Изображение*</label>
+            <input id="preview-image" asp-for="PreviewImage" class="form-control" type="file" accept="image/*" required>
+            <div class="invalid-feedback">
+                Добавьте изображение
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Добавить</button>
+    </form>
+    <div class="mt-3 text-center text-danger" asp-validation-summary="ModelOnly"></div>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const forms = document.querySelectorAll('.needs-validation');
+
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+}
