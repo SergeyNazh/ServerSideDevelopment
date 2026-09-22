@@ -1,4 +1,5 @@
 ﻿@model WebApp.ViewModels.Articles.ArticleDetailsViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @{
     Layout = "_Layout";
     ViewBag.Title = Model.Title;
@@ -15,5 +16,17 @@
                 <p class="mb-2">@paragraph</p>
             }
         </div>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="w-100 d-flex justify-content-end gap-1">
+                <form method="get" asp-controller="articles" asp-action="edit" asp-route-id="@Model.Id">
+                    <button class="btn btn-warning">Изменить</button>
+                </form>
+
+                <form method="post" asp-controller="articles" asp-action="delete" asp-route-id="@Model.Id">
+                    <button class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        }
     </div>
 </section>

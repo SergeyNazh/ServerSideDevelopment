@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using WebApp.Commands;
@@ -115,6 +114,91 @@ namespace WebApp.Controllers
             {
                 { "id", createArticleResult.Data.ToString() }
             });
+        }
+
+        [HttpGet("{id:int}/edit")]
+        [ActionName("Edit")]
+        public async Task<IActionResult> EditAsync(
+            int id, 
+            CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest();
+
+            var getArticleByIdQuery = new GetArticleByIdQuery(id);
+            var getArticleByIdResult = await _mediator.Send(getArticleByIdQuery, cancellationToken);
+
+            if (!getArticleByIdResult)
+                return NotFound();
+
+            var article = getArticleByIdResult.Data!;
+
+            return View("Edit", new EditArticleModel
+            {
+                Title = article.Title,
+                Content = article.Content
+            });
+        }
+
+        [HttpPost("{id:int}/edit")]
+        [ActionName("Edit")]
+        public async Task<IActionResult> EditAsync(
+            int id,
+            EditArticleModel editArticleModel,
+            CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest();
+
+            Stream? previewImageStream = null;
+            PreviewImage? previewImage = null;
+
+            if (editArticleModel.PreviewImage is not null)
+            {
+                previewImageStream = editArticleModel.PreviewImage.OpenReadStream();
+                previewImage = new PreviewImage(
+                    previewImageStream,
+                    Path.GetExtension(editArticleModel.PreviewImage.FileName)?.ToLower()!,
+                    editArticleModel.PreviewImage.ContentType,
+                    editArticleModel.PreviewImage.Length);
+            }
+
+            var editArticleCommand = new EditArticleCommand(
+                id,
+                editArticleModel.Title,
+                editArticleModel.Content,
+                previewImage);
+
+            var editArticleResult = await _mediator.Send(editArticleCommand, cancellationToken);
+
+            if (!editArticleResult)
+            {
+                ModelState.AddModelError(string.Empty, editArticleResult.ErrorMessage!);
+                return View();
+            }
+
+            return RedirectToAction("Details", new Dictionary<string, string>
+            {
+                { "id", id.ToString() }
+            });
+        }
+
+        [HttpPost("{id:int}/delete")]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteAsync(
+            int id,
+            CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+                return View();
+
+            var deleteArticleCommand = new DeleteArticleCommand(id);
+            var deleteArticleResult = await _mediator.Send(deleteArticleCommand, cancellationToken);
+
+            if (!deleteArticleResult)
+                return BadRequest();
+
+            return RedirectToAction("Index");
         }
     }
 }

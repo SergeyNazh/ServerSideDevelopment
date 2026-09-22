@@ -4,7 +4,7 @@
     {
         Task<string> SaveFileAsync(
             Stream stream, 
-            string extensions, 
+            string extension, 
             CancellationToken cancellationToken = default);
 
         Task RemoveFileAsync(
