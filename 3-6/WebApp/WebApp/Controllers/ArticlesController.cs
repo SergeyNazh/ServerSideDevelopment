@@ -79,7 +79,7 @@ namespace WebApp.Controllers
         [ActionName("Add")]
         public IActionResult Add() => View("Add");
 
-        //[RequireAntiforgeryToken]
+        [ValidateAntiForgeryToken]
         [HttpPost("[action]")]
         [ActionName("Add")]
         public async Task<IActionResult> AddAsync(
@@ -140,6 +140,7 @@ namespace WebApp.Controllers
             });
         }
 
+        [ValidateAntiForgeryToken]
         [HttpPost("{id:int}/edit")]
         [ActionName("Edit")]
         public async Task<IActionResult> EditAsync(
@@ -183,6 +184,7 @@ namespace WebApp.Controllers
             });
         }
 
+        [ValidateAntiForgeryToken]
         [HttpPost("{id:int}/delete")]
         [ActionName("Delete")]
         public async Task<IActionResult> DeleteAsync(

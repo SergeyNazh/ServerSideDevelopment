@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using WebApp.Models.Auth;
 using WebApp.Services;
 
@@ -18,7 +17,7 @@ namespace WebApp.Controllers
         public IActionResult Login()
             => View("Login");
 
-        [RequireAntiforgeryToken]
+        [ValidateAntiForgeryToken]
         [HttpPost("register")]
         [ActionName("Register")]
         public async Task<IActionResult> RegisterAsync(
@@ -44,7 +43,7 @@ namespace WebApp.Controllers
             return RedirectToAction("Index", "Articles");
         }
 
-        [RequireAntiforgeryToken]
+        [ValidateAntiForgeryToken]
         [HttpPost("login")]
         [ActionName("Login")]
         public async Task<IActionResult> LoginAsync(
