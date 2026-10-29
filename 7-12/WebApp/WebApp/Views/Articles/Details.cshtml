@@ -1,0 +1,134 @@
+﻿@using WebApp.Data.Enums
+@model WebApp.ViewModels.Articles.ArticleDetailsViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_Layout";
+    ViewBag.Title = Model.Title;
+}
+
+<section id="article-section">
+    <img class="w-100 h-100 object-fit-cover" src="@Model.PreviewUrl" style="max-height: 250px;" />
+    <div class="p-2 p-lg-5 pb-0 pb-lg-0">
+        <h2 class="h4">@Model.Title</h2>
+        <p class="text-muted">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+        <div>
+            @foreach (var paragraph in Model.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+            {
+                <p class="mb-2">@paragraph</p>
+            }
+        </div>
+
+        @if (User.IsInRole(Roles.ModeartorRoleName))
+        {
+            <div class="w-100 d-flex justify-content-end gap-1">
+                <form method="get" asp-controller="articles" asp-action="edit" asp-route-id="@Model.Id">
+                    <button class="btn btn-warning">Изменить</button>
+                </form>
+
+                <form method="post" asp-controller="articles" asp-action="delete" asp-route-id="@Model.Id">
+                    <button class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        }
+    </div>
+</section>
+<section id="comments-section" class="p-2 p-lg-5 pb-0 pb-lg-0 pt-lg-2">
+    <h2 class="h5">Комментарии</h2>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="card w-50">
+            <div class="card-header">
+                Оставить коментарий
+            </div>
+            <form id="new-comment-form" class="needs-validation card-body" novalidate>
+                <div class="mb-3">
+                    <label for="text" class="form-label">Текст*</label>
+                    <textarea id="text" name="text" class="form-control" rows="5" placeholder="Текст комментария" required></textarea>
+                    <div class="invalid-feedback">
+                        Введите текст
+                    </div>
+                </div>
+                <button class="btn btn-primary">Отправить</button>
+            </form>
+        </div>
+    }
+
+    @if ((Model.Comments?.Count ?? 0) > 0)
+    {
+        <ul id="comments-list" class="d-flex flex-column list-unstyled gap-1 w-50 mt-2 ms-0 p-0">
+            @foreach (var comment in Model.Comments!)
+            {
+                <li class="card p-3" data-comment-id="@comment.Id">
+                    <p class="text-primary mb-1">@comment.UserName</p>
+                    <p>@comment.Text</p>
+                    <p class="mb-0 text-muted">@(comment.CreatedAt.ToLongDateString() + " " + comment.CreatedAt.ToShortTimeString())</p>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>Коментариев ещё нет</p>
+    }   
+</section>
+
+<div id="alerts" class="position-fixed bottom-0 end-0 p-3 d-flex flex-column gap-1"></div>
+
+@section Scripts {
+    <script>
+        const newCommentForm = document.getElementById('new-comment-form');
+        const newCommentTextArea = newCommentForm.querySelector('#text');
+        const alerts = document.getElementById('alerts');
+
+        function showAlert(message, type = 'success', timeout = 3000) {
+            const alertWrapper = document.createElement('div');
+            alertWrapper.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>`;
+
+            const alert = alertWrapper.firstElementChild;
+            alerts.append(alert);
+
+            if (timeout) {
+                setTimeout(() => {
+                    bootstrap.Alert.getOrCreateInstance(alert).close();
+                }, timeout);
+            }
+        }
+
+        function onSendForm(event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (!newCommentForm.checkValidity()) {
+                return;
+            }
+
+            const url = '/articles/' + @Model.Id + '/comments/add';
+            const text = newCommentTextArea.value;
+
+            console.log(text);
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json", 
+                    "Accept": "*"
+                },
+                body: JSON.stringify({ text: text })
+            })
+            .then(value => {
+                newCommentTextArea.value = '';
+                 showAlert('Комментарий был успешно отправлен');
+            })
+            .catch(error => {
+                console.log(error);
+                showAlert('Не удалось отправить  комментарий', type = 'danger');
+            });
+        }
+
+        newCommentForm.addEventListener('submit', onSendForm);
+    </script>
+}

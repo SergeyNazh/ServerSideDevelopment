@@ -1,0 +1,53 @@
+﻿@using System.Security.Claims
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="/lib/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/styles/app.css">
+    <base href="/" />
+</head>
+<body class="h-100">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg bg-body-tertiary">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">СВР</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav me-auto">
+                        <a class="nav-link@(Context.Request.Path == "/" || Context.Request.Path == "/articles" || Context.Request.Path == string.Empty ? " active" : string.Empty)" ac aria-current="page" href="/articles">Статьи</a>
+                        <a class="nav-link@(Context.Request.Path == "/about" ? " active" : string.Empty)" href="/about">О нас</a>
+                        <a class="nav-link@(Context.Request.Path == "/contacts" ? " active" : string.Empty)" href="/contacts">Контакты</a>
+                    </div>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="d-flex gap-2 align-items-center justify-content-between justify-content-lg-end">
+                            <p class="p-0 m-0">@User.FindFirstValue(ClaimTypes.Name)</p>
+                            <a class="btn btn-danger" asp-controller="Auth" asp-action="Logout">Выйти</a>
+                        </div>
+                    }
+                    else 
+                    {
+                        <a class="btn btn-primary" asp-controller="Auth" asp-action="Register">Зарегистрироваться</a>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+    <footer class="position-sticky top-100 w-100 p-3 text-center">
+        Нажесткин Сергей Алексеевич 251-321
+    </footer>
+    <script src="/lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    @(await RenderSectionAsync("Scripts", false))
+</body>
+</html>
