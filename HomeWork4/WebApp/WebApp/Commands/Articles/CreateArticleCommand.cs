@@ -1,0 +1,11 @@
+﻿using WebApp.Contracts.Articles;
+using WebApp.Shared;
+
+namespace WebApp.Commands.Articles
+{
+    public sealed record CreateArticleCommand(
+        string Title,
+        string Content,
+        PreviewImage PreviewImage)
+        : ICommand<DataResult<int>>;
+}

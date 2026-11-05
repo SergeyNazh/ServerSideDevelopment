@@ -78,10 +78,11 @@ namespace WebApp.Controllers
                     {
                         Id = c.Id,
                         ArticleId = c.ArticleId,
+                        UserId = c.UserId,
                         UserName = c.User.Name,
                         Text = c.Text,
-                        IsModerated = c.IsModerated,
-                        CreatedAt = c.CreatedAt
+                        CreatedAt = c.CreatedAt,
+                        UpdatedAt = c.UpdatedAt
                     })
                     .ToArray(),
                 CreatedAt = article.CreatedAt

@@ -21,7 +21,7 @@ namespace WebApp.Handlers.Articles
             var article = await _appDbContext.Articles
                 .AsNoTracking()
                 .Include(static a => a.Comments
-                    //.Where(static c => c.IsModerated)
+                    .Where(static c => c.IsModerated == true)
                     .OrderBy(static c => c.CreatedAt))
                     .ThenInclude(static a => a.User)
                 .FirstOrDefaultAsync(

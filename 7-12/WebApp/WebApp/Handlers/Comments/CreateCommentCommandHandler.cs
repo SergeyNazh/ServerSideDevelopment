@@ -2,6 +2,7 @@
 using WebApp.Commands.Comments;
 using WebApp.Data;
 using WebApp.Data.Entities;
+using WebApp.Data.Enums;
 using WebApp.Dtos.Comments;
 using WebApp.Shared;
 
@@ -17,6 +18,7 @@ namespace WebApp.Handlers.Comments
             CancellationToken cancellationToken)
         {
             var user = await _appDbContext.Users
+                .Include(u => u.Roles)
                 .FirstOrDefaultAsync(
                     u => u.Id == request.UserId,
                     cancellationToken);
@@ -38,7 +40,8 @@ namespace WebApp.Handlers.Comments
                 User = user,
                 Text = request.Text,
                 CreatedAt = DateTime.UtcNow,
-                IsModerated = false
+                UpdatedAt = DateTime.UtcNow,
+                IsModerated = user.Roles.Any(r => r.Name == Roles.ModeartorRoleName) ? true : null
             };
 
             _appDbContext.Comments.Add(comment);
@@ -51,6 +54,7 @@ namespace WebApp.Handlers.Comments
                 UserName = comment.User.Name,
                 Text = comment.Text,
                 CreatedAt = comment.CreatedAt,
+                UpdatedAt = comment.UpdatedAt,
                 IsModerated = comment.IsModerated
             };
         }

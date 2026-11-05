@@ -769,7 +769,7 @@ namespace WebApp.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("created_at");
 
-                    b.Property<bool>("IsModerated")
+                    b.Property<bool?>("IsModerated")
                         .HasColumnType("INTEGER")
                         .HasColumnName("is_moderated");
 
@@ -778,9 +778,18 @@ namespace WebApp.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("text");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("updated_at");
+
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("user_id");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("version");
 
                     b.HasKey("Id")
                         .HasName("pk_comments");

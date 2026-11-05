@@ -8,15 +8,17 @@
     var endPage = Math.Min(Model.TotalPagesCount, Model.CurrentPage + (Model.CurrentPage - 1 >= 1 ? 1 : 2));
 }
 
-@if (User.IsInRole(Roles.ModeartorRoleName))
-{
-    <section id="buttons-section" class="p-3 d-flex flex-row flex-wrap align-items-center justify-content-end gap-1">
-        <a class="btn btn-primary" asp-controller="Articles" asp-action="Add">Добавить</a>
-    </section>
-}
 
 <section id="articles-section" class="h-100 p-2">
     <h2>Статьи</h2>
+
+    @if (User.IsInRole(Roles.ModeartorRoleName))
+    {
+        <section id="buttons-section" class="p-3 d-flex flex-row flex-wrap align-items-center justify-content-end gap-1">
+            <a class="btn btn-primary" asp-controller="Articles" asp-action="Add">Добавить</a>
+        </section>
+    }
+
     <ul class="d-flex flex-row flex-wrap gap-2 container p-2">
         @foreach (var article in Model.Articles)
         {
