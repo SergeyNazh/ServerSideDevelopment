@@ -1,4 +1,5 @@
 ﻿using WebApp.Contracts.Articles;
+using WebApp.Data.Entities;
 using WebApp.Shared;
 
 namespace WebApp.Commands.Articles
@@ -7,5 +8,5 @@ namespace WebApp.Commands.Articles
         string Title,
         string Content,
         PreviewImage PreviewImage)
-        : ICommand<DataResult<int>>;
+        : ICommand<DataResult<Article>>;
 }

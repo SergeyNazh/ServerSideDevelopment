@@ -6,6 +6,7 @@ using WebApp.Commands.Articles;
 using WebApp.Contracts.Articles;
 using WebApp.Models.Articles;
 using WebApp.Queries.Articles;
+using WebApp.Services.Notification;
 using WebApp.ViewModels.Articles;
 using WebApp.ViewModels.Comments;
 
@@ -100,6 +101,7 @@ namespace WebApp.Controllers
         [ActionName("Add")]
         public async Task<IActionResult> AddAsync(
             [FromForm] AddArticleModel addArticleModel,
+            [FromServices] INotificationService notificationService,
             CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)
@@ -126,10 +128,24 @@ namespace WebApp.Controllers
                 return View();
             }
 
-            return RedirectToAction("Details", new Dictionary<string, string>
+            var routeValues = new Dictionary<string, string>
             {
-                { "id", createArticleResult.Data.ToString() }
-            });
+                { "id", createArticleResult.Data!.Id.ToString() }
+            };
+
+            await notificationService.NotifyAsync(
+                "ArticleCreated",
+                new()
+                {
+                    Text = $"Вышла новая статья с заголовком '{createArticleResult.Data.Title}'",
+                    Url = Url.ActionLink(
+                        "Details",
+                        "Articles",
+                        routeValues)
+                },
+                cancellationToken);
+
+            return RedirectToAction("Details", routeValues);
         }
 
         [HttpGet("{id:int}/edit")]

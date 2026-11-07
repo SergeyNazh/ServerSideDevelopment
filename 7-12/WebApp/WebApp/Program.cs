@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Quartz;
 using WebApp.Data;
 using WebApp.Data.Enums;
+using WebApp.Hubs.Notification;
 using WebApp.Jobs;
 using WebApp.Options;
 using WebApp.PipelineBehaviors;
@@ -12,6 +13,7 @@ using WebApp.Services.Contacts;
 using WebApp.Services.Files;
 using WebApp.Services.Hash;
 using WebApp.Services.Mail;
+using WebApp.Services.Notification;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -62,12 +64,17 @@ builder.Services.AddQuartzHostedService(hostOptions =>
     hostOptions.WaitForJobsToComplete = true;
 });
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSignalR();
+
 builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddSingleton<IContactsService, ArrayContactsService>();
 builder.Services.AddSingleton<IHashService, MD5HashService>();
 builder.Services.AddSingleton<IFileStore, LocalFolderFileStore>();
 builder.Services.AddSingleton<IMailService, SmtpMailService>();
+builder.Services.AddSingleton<IConnectionsTracker, HubConnectionsTracker>();
+builder.Services.AddScoped<INotificationService, HubAndDbNotificationService>();
 
 builder.Services.AddSingleton<DbSeeder>();
 
@@ -89,5 +96,6 @@ app.UseAntiforgery();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<NotificationHub>("/notifications");
 
 await app.RunAsync();

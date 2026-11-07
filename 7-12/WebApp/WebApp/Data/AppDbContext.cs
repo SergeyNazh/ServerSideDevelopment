@@ -13,6 +13,7 @@ namespace WebApp.Data
         public DbSet<Comment> Comments { get; init; }
         public DbSet<Role> Roles { get; init; }
         public DbSet<OutboxMessage> OutboxMessages { get; init; }
+        public DbSet<Notification> Notifications { get; init; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

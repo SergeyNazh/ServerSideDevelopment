@@ -6,7 +6,8 @@
 @{
     Layout = "_Layout";
     ViewBag.Title = Model.Title;
-    var currentUserId = int.Parse(Context.User.FindFirstValue(ClaimTypes.UserId)!);
+    var currentUserIdValue = Context.User.FindFirstValue(ClaimTypes.UserId);
+    int? currentUserId = currentUserIdValue is null ? null : int.Parse(currentUserIdValue);
 }
 
 <section id="article-section">
@@ -99,13 +100,10 @@
     }   
 </section>
 
-<div id="alerts" class="position-fixed bottom-0 end-0 p-3 d-flex flex-column gap-1"></div>
-
 @section Scripts {
     <script>
         const newCommentForm = document.getElementById('new-comment-form');
         const newCommentTextArea = newCommentForm.querySelector('#text');
-        const alerts = document.getElementById('alerts');
         const addButton = newCommentForm.querySelector('#add-button');
         const modifyContainer = newCommentForm.querySelector('#modify-container');
         let selectedCommentId = null;
@@ -164,7 +162,7 @@
             })
             .catch(error => {
                 console.log(error);
-                showAlert('Не удалось отправить  комментарий', type = 'danger');
+                showAlert('Не удалось отправить комментарий', type = 'danger');
             });
         }
 

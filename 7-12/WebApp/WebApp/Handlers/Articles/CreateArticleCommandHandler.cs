@@ -13,12 +13,12 @@ namespace WebApp.Handlers.Articles
     public sealed class CreateArticleCommandHandler(
         AppDbContext appDbContext,
         IFileStore fileStore)
-        : ICommandHandler<CreateArticleCommand, DataResult<int>>
+        : ICommandHandler<CreateArticleCommand, DataResult<Article>>
     {
         private readonly AppDbContext _appDbContext = appDbContext;
         private readonly IFileStore _fileStore = fileStore;
 
-        public async Task<DataResult<int>> Handle(
+        public async Task<DataResult<Article>> Handle(
             CreateArticleCommand request, 
             CancellationToken cancellationToken)
         {
@@ -63,7 +63,7 @@ namespace WebApp.Handlers.Articles
                 await _appDbContext.SaveChangesAsync(cancellationToken);
                 await dbContextTransaction.CommitAsync(cancellationToken);
 
-                return DataResult<int>.Success(article.Id);
+                return DataResult<Article>.Success(article);
             }
             catch
             {

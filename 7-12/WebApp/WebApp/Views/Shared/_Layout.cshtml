@@ -1,6 +1,26 @@
 ﻿@using System.Security.Claims
+@using MediatR
+@using WebApp.Commands.Notifications
 @using WebApp.Data.Enums
+@using WebApp.Extensions
+@using WebApp.Dtos.Notifications
+@inject IMediator mediator
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    var userIdClaim = Context.User.FindFirstValue(ClaimTypes.UserId);
+    IReadOnlyCollection<NotificationDto> notifications;
+
+    if (userIdClaim is not null)
+    {
+        var currentUserId = int.Parse(userIdClaim);
+        var getNotificationsResult = await mediator.Send(new GetNotificationsCommand(currentUserId));
+        notifications = getNotificationsResult ? getNotificationsResult!.Data! : [];
+    }
+    else
+    {
+        notifications = [];
+    }
+}
 <!DOCTYPE html>
 
 <html>
@@ -34,6 +54,22 @@
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <div class="d-flex gap-2 align-items-center justify-content-between justify-content-lg-end">
+                            <div class="dropdown">
+                                <button class="btn btn-primary dropdown-toggle" type="button" id="notifications"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                    Уведомления
+                                    @if (notifications.Count > 0)
+                                    {
+                                        <span class="badge bg-danger">@notifications.Count</span>
+                                    }
+                                </button>
+                                <div id="notifications" class="dropdown-menu" aria-labelledby="notifications">
+                                    @foreach (var notification in notifications)
+                                    {
+                                        <button class="dropdown-item notification" data-id="@notification.Id" data-link="@notification.Link">@notification.Text</button>
+                                    }
+                                </div>
+                            </div>
                             <p class="p-0 m-0">@User.FindFirstValue(ClaimTypes.Name)</p>
                             <a class="btn btn-danger" asp-controller="Auth" asp-action="Logout">Выйти</a>
                         </div>
@@ -52,8 +88,84 @@
     <footer class="position-sticky top-100 w-100 p-3 text-center">
         Нажесткин Сергей Алексеевич 251-321
     </footer>
+    <div id="alerts" class="position-fixed bottom-0 end-0 p-3 d-flex flex-column gap-1"></div>
     <script src="/lib/bootstrap/js/bootstrap.min.js"></script>
     <script src="/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
-    @(await RenderSectionAsync("Scripts", false))
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.js"></script>
+            <script>
+                const alerts = document.getElementById('alerts');
+                    const connection = new signalR.HubConnectionBuilder()
+                        .withUrl("/notifications")
+                        .build();
+
+                function showAlert(message, type = 'success', timeout = 3000) {
+                    const alertWrapper = document.createElement('div');
+                    alertWrapper.innerHTML =
+                        `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                            ${message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>`;
+
+                    const alert = alertWrapper.firstElementChild;
+                    alerts.append(alert);
+
+                    if (timeout) {
+                        setTimeout(() => {
+                            bootstrap.Alert.getOrCreateInstance(alert).close();
+                        }, timeout);
+                    }
+                }
+
+                connection.on('ReceiveNotificationAsync', (notification) => {
+                    console.log(notification);
+
+                    if (notification.type == 'ArticleCreated') {
+                        showAlert(notification.data.text, 'success', 100000);
+                    }
+                });
+
+                async function start() {
+                    try {
+                        await connection.start();
+                    }
+                    catch {
+                        setTimeout(start, 5000);
+                    }
+                }
+
+                start();
+            </script>
+            <script>
+                const notifications = document.getElementById('notifications');
+
+                function onClick(e) {
+                    console.log(e);
+                    const btn = e.target;
+                    const notificationId = btn.getAttribute('data-id');
+                    const link = btn.getAttribute('data-link');
+                    fetch(`/notifications/${notificationId}/confirm-read`, {
+                        method: 'POST',
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "*"
+                        }
+                    })
+                    .then(_ => {
+                        if (link) {
+                            window.location.href = link;
+                        }
+                    })
+                    .catch(error => {
+                        console.log(error);
+                    });
+                }
+
+                document.querySelectorAll('.notification')
+                    .forEach(notification => notification.addEventListener('click', onClick));
+            </script>
+        }
+        @(await RenderSectionAsync("Scripts", false))
 </body>
 </html>
