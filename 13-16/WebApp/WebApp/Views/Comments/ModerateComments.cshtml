@@ -1,0 +1,129 @@
+﻿@model WebApp.ViewModels.Comments.ModerateCommentsViewModel
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Модерация комментариев";
+}
+
+@section Head {
+    <style>
+        .comment {
+            cursor: pointer;
+        }
+
+        .comment:hover, .selected-comment {
+            background-color: gainsboro;
+        }
+    </style>
+}
+
+<section id="moderate-section" class="p-2">
+    <h2 class="h3">Модерация комментариев</h2>
+    <div class="d-flex justify-content-end gap-1 p-1 position-sticky" style="top: 60px; z-index: 10;">
+        <button id="good-btn" class="btn btn-primary">Принять</button>
+        <button id="bad-btn" class="btn btn-danger">Отклонить</button>
+    </div>
+    @if (Model.Comments.Count == 0)
+    {
+        <p>Комментариев ещё нет</p>
+    }
+    else
+    {
+        <ul class="list-unstyled m-0 p-3">
+            @foreach (var comment in Model.Comments)
+            {
+                <li class="comment card mt-2 p-3" id="@comment.Id">
+                    <p class="mb-1">@comment.Text</p>
+                    <p class="mb-0 h-6">создано в @(comment.CreatedAt.ToLongDateString() + " " + comment.CreatedAt.ToShortTimeString())</p>
+                    <p class="mb-0 h-6">изменено в @(comment.UpdatedAt.ToLongDateString() + " " + comment.UpdatedAt.ToShortTimeString())</p>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        const goodBtn = document.getElementById('good-btn');
+        const badBtn = document.getElementById('bad-btn');
+        const alerts = document.getElementById('alerts');
+        const comments = document.querySelectorAll('.comment');
+        let selectedComment;
+
+        function showAlert(message, type = 'success', timeout = 3000) {
+            const alertWrapper = document.createElement('div');
+            alertWrapper.innerHTML = 
+                `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>`;
+
+            const alert = alertWrapper.firstElementChild;
+            alerts.append(alert);
+
+            if (timeout) {
+                setTimeout(() => {
+                    bootstrap.Alert.getOrCreateInstance(alert).close();
+                }, timeout);
+            }
+        }
+
+        function moderate(status) {
+            const element = selectedComment;
+            const id = element.getAttribute('id');
+            fetch(`/comments/${id}/moderate`, {
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "*"
+                },
+                body: JSON.stringify({ moderateStatus: status })
+            })
+            .then(_ => {
+                element.remove();
+                showAlert('Комментарий успешно промодерирован');
+            })
+            .catch(error => {
+                console.log(error);
+                showAlert(error, 'danger');
+            });
+        }
+
+        function onSelect(e) {
+            if (selectedComment) {
+                selectedComment.classList.remove('selected-comment');
+            }
+
+            selectedComment = e.currentTarget;
+            selectedComment.classList.add('selected-comment');
+        }
+
+        function onGood() {
+            if (!selectedComment) {
+                alert('Сначала выберите комментарий');
+                return;
+            }
+
+            moderate(true);
+
+            selectedComment.classList.remove('selected-comment');
+            selectedComment = null;
+        }
+
+        function onBad() {
+            if (!selectedComment) {
+                alert('Сначала выберите комментарий');
+                return;
+            }
+
+            moderate(false);
+
+            selectedComment = null;
+        }
+
+        goodBtn.addEventListener('click', onGood);
+        badBtn.addEventListener('click', onBad);
+
+        comments
+            .forEach(comment => comment.addEventListener('click', onSelect));
+    </script>
+}

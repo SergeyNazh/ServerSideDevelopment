@@ -1,0 +1,32 @@
+﻿@model WebApp.ViewModels.Contacts.ContactsListViewModel
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Контакты";
+}
+
+<section id="contacts-section" class="p-2">
+    <h2>Контакты</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">ФИО</th>
+                <th scope="col">Почта</th>
+                <th scope="col">Номер телефона</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Contacts.Count; i++)
+            {
+                var currentContact = Model.Contacts.ElementAt(i);
+
+                <tr>
+                    <th scope="row">@(i + 1)</th>
+                    <td>@currentContact.FullName</td>
+                    <td>@currentContact.Email</td>
+                    <td>@currentContact.PhoneNumber</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
